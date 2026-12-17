@@ -4,49 +4,75 @@ using namespace std;
 
 int main() {
     setlocale(LC_ALL, "Russian");
-    const int ord_count = 20;
+    const int N = 5;
 
     cout << "Введите строку цен : ";
-    string raw, prices;
-    if (!getline(cin, raw)) return 0;
-    for (char c : raw) if (c > 32) prices += c;
+    string line, str;
+    getline(cin, line);
+    for (unsigned char c : line)
+        if (c > 32)
+            str += c;
 
-    cout << "Введите заказы от столовых (" << ord_count << " строк):\n";
-    string best;
-    int mcost = -1;
+    string maxid;
+    int maxc = -1;
 
-    for (int i = 0; i < ord_count && getline(cin, raw); ++i) {
-        string line;
-        for (char c : raw) if (c > 32) line += c;
+    cout << "Введите " << N << " заказов от столовых:\n";
+    for (int i = 0; i < N && getline(cin, line); ++i) {
+        string ord;
+        for (unsigned char c : line)
+            if (c > 32)
+                ord += c;
 
-        size_t p_end = line.find(')');
-        if (p_end == string::npos || p_end == 0) continue;
+        int sk = (int)ord.find(')');
+        if (sk == (int)string::npos || sk <= 0) 
+            continue;
+        string id = ord.substr(0, sk);
 
-        string id = line.substr(0, p_end);
-        int cost = 0;
+        int c = 0, k = 0;
+        for (int j = sk + 1; j < (int)ord.size(); j = k + 1) {
+            k = (int)ord.find(',', j);
+            if (k == (int)string::npos) k = (int)ord.size();
 
-        for (size_t pos = p_end + 1; pos < line.size(); ) {
-            size_t comma = line.find(',', pos);
-            if (comma == string::npos) comma = line.size();
+            int dv = (int)ord.find(':', j);
+            if (dv != (int)string::npos && dv < k && dv > j) {
+                string name = ord.substr(j, dv - j);
+                int kg = 0;
+                for (int m = dv + 1; m < k; ++m) {
+                    if (ord[m] >= '0' && ord[m] <= '9')
+                        kg = kg * 10 + (ord[m] - '0');
+                    else
+                        break;
+                }
 
-            size_t colon = line.find(':', pos);
-            if (colon != string::npos && colon < comma && colon > pos) {
-                string name = line.substr(pos, colon - pos);
-                int kg = stoi(line.substr(colon + 1, comma - colon - 1));
+                int j1 = (int)str.find(name + ":");
+                if (j1 != (int)string::npos) {
+                    int dv1 = j1 + (int)name.size() + 1;
+                    int k1 = (int)str.find(',', dv1);
+                    if (k1 == (int)string::npos)
+                        k1 = (int)str.size();
 
-                size_t k = prices.find(name + ":");
-                if (k != string::npos) {
-                    size_t v = k + name.size() + 1;
-                    cost += kg * stoi(prices.substr(v, prices.find(',', v) - v));
+                    int pr = 0;
+                    for (int n = dv1; n < k1; ++n) {
+                        if (str[n] >= '0' && str[n] <= '9')
+                            pr = pr * 10 + (str[n] - '0');
+                        else
+                            break;
+                    }
+                    c += kg * pr;
                 }
             }
-            pos = comma + 1;
         }
-
-        if (cost > mcost) mcost = cost, best = id;
-        else if (cost == mcost) best += (best.empty() ? "" : " ") + id;
+        if (c > maxc) {
+            maxc = c;
+            maxid = id;
+        }
+        else if (c == maxc) {
+            if (!maxid.empty()) {
+                maxid += " ";
+            }
+            maxid += id;
+        }
     }
-
-    cout << "Столовые с максимальной стоимостью заказа: " << best << "\n";
+    cout << "Столовые с максимальной стоимостью заказа: " << maxid << "\n";
     return 0;
 }
