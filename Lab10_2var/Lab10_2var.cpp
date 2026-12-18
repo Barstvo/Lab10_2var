@@ -14,7 +14,7 @@ int main() {
             str += c;
 
     string maxid;
-    int maxc = -1;
+    int maxc = 0;
 
     cout << "Введите " << N << " заказов от столовых:\n";
     for (int i = 0; i < N && getline(cin, line); ++i) {
@@ -31,7 +31,8 @@ int main() {
         int c = 0, k = 0;
         for (int j = sk + 1; j < (int)ord.size(); j = k + 1) {
             k = (int)ord.find(',', j);
-            if (k == (int)string::npos) k = (int)ord.size();
+            if (k == (int)string::npos) 
+                k = (int)ord.size();
 
             int dv = (int)ord.find(':', j);
             if (dv != (int)string::npos && dv < k && dv > j) {
